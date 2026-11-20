@@ -1,0 +1,9 @@
+We are starting Pega Developer Handyman from scratch in this separate workspace. Do not assume you have any context from another conversation or repository.
+
+First confirm the current workspace path. Read AGENTS.md, README.md, docs/PROJECT-BRIEF.md, docs/WORKSPACE-ORGANIZER-MVP.md and docs/BACKLOG-REFERENCE.md from this workspace. Report any missing file rather than guessing. Do not search other folders for them.
+
+This is an independent local-first toolkit for Pega developers and testers. The recommended first tool is the workspace organizer for newly generated artifacts. The wider idea catalogue is reference only, not permission to build every tool. PR #41 and its checkout must remain completely untouched. Use synthetic data only.
+
+For this first response, plan only. Do not write application code, install dependencies, initialize Git, create a remote repository, commit, push, publish, deploy or connect to Pega. Do not change these instructions.
+
+Give me: your read-back of the goal and boundaries; the smallest useful first release; a recommended runtime and why, with unknown OS/runtime assumptions labeled; a short file layout and implementation/test plan; and only the questions that genuinely block starting. Identify conflicts with any applicable existing instructions. Separate proposals from known facts. Finish by waiting for my approval of the plan.

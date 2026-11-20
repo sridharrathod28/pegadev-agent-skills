@@ -1,0 +1,10 @@
+Use this only after we have reviewed and agreed a specific plan in this conversation. Do not use this template as approval of a plan that has not been shown.
+
+I approve implementing this bounded plan: [PASTE OR CLEARLY IDENTIFY THE AGREED PLAN AND MILESTONE].
+Use this agreed runtime and artifact root: [FILL IN THE AGREED CHOICES].
+
+Implement and test that plan locally inside this Pega Developer Handyman workspace. Ordinary local edits and tests within this approved scope do not need approval one file at a time. Follow AGENTS.md and the agreed acceptance tests. Use synthetic fixtures only. If the plan needs a dependency download, disclose what is needed first unless we already approved it.
+
+Do not access or modify PR #41, other workspaces or employer/customer files. Do not commit, push, create a remote repository, publish, deploy, pay for anything or connect to Pega. Stop and ask only for a material scope change or a genuine blocker. Do not add backlog tools as extras.
+
+When finished, report the files changed, exact tests run and outcomes, skipped checks, limitations, and a short local demo I can follow. Be explicit about what is implemented versus still proposed. Do not claim a release or integration that has not happened.

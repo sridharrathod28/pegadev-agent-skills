@@ -1,0 +1,27 @@
+# Bytecode and runtime caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local-only scaffolding (not part of the release)
+HANDYMAN-BOOTSTRAP.txt
+
+# Artifacts and locks
+.handyman-artifacts/
+.handyman.lock
+*.lock
+
+# Test and temporary directories
+.handyman-test-tmp-*/
+*.tmp*
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE and OS metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
