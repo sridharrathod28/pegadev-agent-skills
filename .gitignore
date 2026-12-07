@@ -4,15 +4,15 @@ __pycache__/
 *$py.class
 
 # Local-only scaffolding (not part of the release)
-HANDYMAN-BOOTSTRAP.txt
+PEGADEV-BOOTSTRAP.txt
 
 # Artifacts and locks
-.handyman-artifacts/
-.handyman.lock
+.pegadev-artifacts/
+.pegadev.lock
 *.lock
 
 # Test and temporary directories
-.handyman-test-tmp-*/
+.pegadev-test-tmp-*/
 *.tmp*
 
 # Virtual environments

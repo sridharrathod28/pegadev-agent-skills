@@ -1,6 +1,8 @@
-# Pega_Handyman: Workspace Organizer CLI Usage & Conventions
+# pegadev-agent-skills: Workspace Organizer CLI Usage & Conventions
 
-The Pega_Handyman workspace organizer is a local-first helper that routes newly generated AI development artifacts directly into a clean, project-local root (`.handyman-artifacts/` by default) with full metadata and zero external dependencies.
+The pegadev-agent-skills workspace organizer is a local-first helper that routes newly generated AI development artifacts directly into a clean, project-local root (`.pegadev-artifacts/` by default) with full metadata and zero external dependencies.
+
+> **Renamed**: The package (`pegadev_organizer`), script (`tools/pegadev_organizer.py`), default artifact root (`.pegadev-artifacts/`), and lock file (`.pegadev.lock`) were renamed from the old handyman names. Old folders are not read automatically; pass `--artifact-root .handyman-artifacts` explicitly to keep using an old folder.
 
 ---
 
@@ -9,18 +11,18 @@ The Pega_Handyman workspace organizer is a local-first helper that routes newly 
 The organizer runs directly from the workspace root using Python 3's standard library. No `pip install`, virtual environment activation, or third-party packages are required.
 
 ### Preferred: Script Entry Point
-The script entry point `tools/handyman_organizer.py` is the recommended route. It automatically suppresses bytecode cache creation (`sys.dont_write_bytecode = True`) and ensures `src/` takes precedence over `tools/` and existing `PYTHONPATH` entries:
+The script entry point `tools/pegadev_organizer.py` is the recommended route. It automatically suppresses bytecode cache creation (`sys.dont_write_bytecode = True`) and ensures `src/` takes precedence over `tools/` and existing `PYTHONPATH` entries:
 ```powershell
-py -3 tools/handyman_organizer.py preview --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
-py -3 tools/handyman_organizer.py write   --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
+py -3 tools/pegadev_organizer.py preview --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
+py -3 tools/pegadev_organizer.py write   --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
 ```
 
 ### Alternative: Module Route
 When invoking via the module route, `src/` must be explicitly added to `PYTHONPATH`, and the `-B` flag must be passed to prevent Python from creating `__pycache__` bytecode caches:
 ```powershell
 $env:PYTHONPATH = "src"
-py -3 -B -m handyman_organizer preview --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
-py -3 -B -m handyman_organizer write   --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
+py -3 -B -m pegadev_organizer preview --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
+py -3 -B -m pegadev_organizer write   --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
 ```
 
 All validation failures, collision errors, and lock refusals return **non-zero exit codes** (exit code 1 for organizer errors, exit code 2 for CLI argument errors).
@@ -65,7 +67,7 @@ Shell argument parsing across Windows PowerShell 5.1, PowerShell 7+, and cmd han
   - It does **not** create directories, files, or manifest entries, and does **not** acquire a lock.
   - **Preview is not a reservation**: Another process or writer can change files between preview and write.
 - **Write revalidates under an exclusive lock**:
-  - `write` re-runs all validations inside an exclusive lock context (`.handyman.lock`).
+  - `write` re-runs all validations inside an exclusive lock context (`.pegadev.lock`).
   - Uses `O_CREAT | O_EXCL` for the lock file. If the lock is already held, it **fails immediately with `LOCK_HELD` (exit code 1)** and **never automatically removes an existing lock**.
   - Artifact files are written using exclusive binary creation (`open(..., "xb")`), guaranteeing no existing file is overwritten.
   - Manifest is updated atomically on the same filesystem volume via temporary file + `fsync` + `os.replace`.
@@ -92,7 +94,7 @@ The organizer validates and defends against Windows-specific filesystem hazards:
 ### Example A: Preview an AI-generated payload
 
 ```powershell
-py -3 tools/handyman_organizer.py preview `
+py -3 tools/pegadev_organizer.py preview `
   --category payloads `
   --identity "Work-Loan-Case:SubmitApplication" `
   --ext json `
@@ -103,21 +105,21 @@ py -3 tools/handyman_organizer.py preview `
 ```text
 Mode:        preview
 Status:      ok
-Destination: <workspace>/.handyman-artifacts/payloads/Work-Loan-Case_SubmitApplication.json
+Destination: <workspace>/.pegadev-artifacts/payloads/Work-Loan-Case_SubmitApplication.json
 Relative:    payloads/Work-Loan-Case_SubmitApplication.json
 Category:    payloads
 Identity:    Work-Loan-Case:SubmitApplication
 Input mode:  text-utf8 (utf-8)
 Size bytes:  48
 SHA-256:     ...
-Manifest:    <workspace>/.handyman-artifacts/manifest.json
+Manifest:    <workspace>/.pegadev-artifacts/manifest.json
 Note:        Preview performed no filesystem writes and is not a reservation; write will revalidate everything under an exclusive lock.
 ```
 
 ### Example B: Explicitly write the artifact
 
 ```powershell
-py -3 tools/handyman_organizer.py write `
+py -3 tools/pegadev_organizer.py write `
   --category payloads `
   --identity "Work-Loan-Case:SubmitApplication" `
   --ext json `
@@ -128,14 +130,14 @@ py -3 tools/handyman_organizer.py write `
 ```text
 Mode:        write
 Status:      ok
-Destination: <workspace>/.handyman-artifacts/payloads/Work-Loan-Case_SubmitApplication.json
+Destination: <workspace>/.pegadev-artifacts/payloads/Work-Loan-Case_SubmitApplication.json
 Relative:    payloads/Work-Loan-Case_SubmitApplication.json
 Category:    payloads
 Identity:    Work-Loan-Case:SubmitApplication
 Input mode:  text-utf8 (utf-8)
 Size bytes:  48
 SHA-256:     ...
-Manifest:    <workspace>/.handyman-artifacts/manifest.json
+Manifest:    <workspace>/.pegadev-artifacts/manifest.json
 Created UTC: 2026-11-19T...
 ```
 
@@ -143,7 +145,7 @@ Created UTC: 2026-11-19T...
 
 If a collision occurs or an identity needs custom disambiguation:
 ```powershell
-py -3 tools/handyman_organizer.py write `
+py -3 tools/pegadev_organizer.py write `
   --category payloads `
   --identity "Work-Loan-Case:SubmitApplication" `
   --slug "SubmitApplication-custom-01" `

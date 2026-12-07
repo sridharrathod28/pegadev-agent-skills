@@ -312,8 +312,8 @@ def write_artifact(
     artifact_fsync_fn: Callable[[int], None] | None = None,
 ) -> dict[str, object]:
     """Validate, acquire exclusive lock, revalidate, write artifact exclusively, and update manifest."""
-    # Internal test injection hook (only active when _HANDYMAN_TEST_INJECT_ERROR is set in tests)
-    test_inject = os.environ.get("_HANDYMAN_TEST_INJECT_ERROR")
+    # Internal test injection hook (only active when _PEGADEV_TEST_INJECT_ERROR is set in tests)
+    test_inject = os.environ.get("_PEGADEV_TEST_INJECT_ERROR")
     if test_inject:
         if test_inject == "artifact_open" and artifact_open_fn is None:
             def _injected_open(*_args: object, **_kwargs: object) -> int:

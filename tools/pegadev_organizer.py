@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Zero-install workspace CLI entry point for the Pega_Handyman workspace organizer.
+"""Zero-install workspace CLI entry point for the pegadev-agent-skills workspace organizer.
 
 Run directly from the workspace root without package installation:
-    py -3 tools/handyman_organizer.py preview ...
-    py -3 tools/handyman_organizer.py write ...
+    py -3 tools/pegadev_organizer.py preview ...
+    py -3 tools/pegadev_organizer.py write ...
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ def _is_same_path(p: str, target: Path) -> bool:
 sys.path = [p for p in sys.path if not _is_same_path(p, _SRC_DIR)]
 sys.path.insert(0, _src_str)
 
-from handyman_organizer.cli import main  # noqa: E402
+from pegadev_organizer.cli import main  # noqa: E402
 
 if __name__ == "__main__":
     raise SystemExit(main())

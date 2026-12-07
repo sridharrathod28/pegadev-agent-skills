@@ -1,4 +1,4 @@
-We are starting Pega Developer Handyman from scratch in this separate workspace. Do not assume you have any context from another conversation or repository.
+We are starting pegadev-agent-skills from scratch in this separate workspace. Do not assume you have any context from another conversation or repository.
 
 First confirm the current workspace path. Read AGENTS.md, README.md, docs/PROJECT-BRIEF.md, docs/WORKSPACE-ORGANIZER-MVP.md and docs/BACKLOG-REFERENCE.md from this workspace. Report any missing file rather than guessing. Do not search other folders for them.
 

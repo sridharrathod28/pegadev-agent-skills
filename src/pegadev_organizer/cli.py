@@ -1,4 +1,4 @@
-"""Command-line interface for the Pega Developer Handyman workspace organizer."""
+"""Command-line interface for the pegadev-agent-skills workspace organizer."""
 
 from __future__ import annotations
 
@@ -64,9 +64,9 @@ def _add_common_arguments(parser: argparse.ArgumentParser) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="handyman_organizer",
+        prog="pegadev_organizer",
         description=(
-            "Pega_Handyman: local-first workspace organizer for newly generated Pega development artifacts. "
+            "pegadev-agent-skills: local-first workspace organizer for newly generated Pega development artifacts. "
             "No overwrite, move, or delete operations."
         ),
     )
@@ -104,7 +104,7 @@ def _format_human_ok(result: dict[str, object]) -> str:
     if result.get("created_at_utc"):
         lines.append(f"Created UTC: {result['created_at_utc']}")
     if result.get("lock_present"):
-        lines.append("Warning:     An exclusive lock file (.handyman.lock) currently exists in the artifact root.")
+        lines.append("Warning:     An exclusive lock file (.pegadev.lock) currently exists in the artifact root.")
     if result.get("note"):
         lines.append(f"Note:        {result['note']}")
     return "\n".join(lines)

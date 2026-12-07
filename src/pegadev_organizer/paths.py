@@ -27,7 +27,7 @@ ALLOWED_CATEGORIES: tuple[str, ...] = (
     "tests",
 )
 
-DEFAULT_ARTIFACT_ROOT = ".handyman-artifacts"
+DEFAULT_ARTIFACT_ROOT = ".pegadev-artifacts"
 
 # Protected project locations that the artifact root must not overlap.
 PROTECTED_TOP_LEVEL_DIRS: frozenset[str] = frozenset(
@@ -63,7 +63,7 @@ MAX_IDENTITY_LENGTH = 512
 MAX_STEM_LENGTH = 80
 MAX_EXT_LENGTH = 16
 # Stay safely below Windows classic MAX_PATH (260) to leave room for
-# `.manifest.json.tmp.<pid>.<hex>` and `.handyman.lock`.
+# `.manifest.json.tmp.<pid>.<hex>` and `.pegadev.lock`.
 MAX_SAFE_FULL_PATH_LENGTH = 240
 
 _EXT_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,15}$")
@@ -172,7 +172,7 @@ def parse_relative_subpath(raw_path: str, *, field_name: str) -> list[str]:
 
     # Split on both POSIX and Windows separators so separator tricks cannot slip through.
     raw_parts = re.split(r"[/\\]", raw_path)
-    # Allow a single trailing slash (e.g., ".handyman-artifacts/") by dropping only
+    # Allow a single trailing slash (e.g., ".pegadev-artifacts/") by dropping only
     # one trailing empty segment, while rejecting double slashes like "a//b".
     if raw_parts and raw_parts[-1] == "":
         raw_parts = raw_parts[:-1]

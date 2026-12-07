@@ -1,6 +1,6 @@
 # 35 new Pega toolkit ideas
 
-35 proposed additions to Pega-Developer-Handyman, beyond the five already discussed. Forum-backed opportunities, not 35 verified product defects or 35 features that already exist. Research checked 19 November 2026 (Pacific/Auckland).
+35 proposed additions to pegadev-agent-skills, beyond the five already discussed. Forum-backed opportunities, not 35 verified product defects or 35 features that already exist. Research checked 19 November 2026 (Pacific/Auckland).
 
 ## Recommendation
 

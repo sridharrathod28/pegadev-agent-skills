@@ -1,4 +1,4 @@
-"""Synthetic acceptance tests for the Pega_Handyman workspace organizer.
+"""Synthetic acceptance tests for the pegadev-agent-skills workspace organizer.
 
 All tests run offline using synthetic fixtures inside isolated workspace-local
 temporary directories that are cleaned up after the run. No network calls,
@@ -19,12 +19,12 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = REPO_ROOT / "src"
-CLI_ENTRYPOINT = REPO_ROOT / "tools" / "handyman_organizer.py"
+CLI_ENTRYPOINT = REPO_ROOT / "tools" / "pegadev_organizer.py"
 
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from handyman_organizer.errors import (  # noqa: E402
+from pegadev_organizer.errors import (  # noqa: E402
     ArtifactWriteError,
     CollisionError,
     LockHeldError,
@@ -33,13 +33,13 @@ from handyman_organizer.errors import (  # noqa: E402
     PathSafetyError,
     ValidationError,
 )
-from handyman_organizer.lock import LOCK_FILENAME, ArtifactRootLock  # noqa: E402
-from handyman_organizer.manifest import (  # noqa: E402
+from pegadev_organizer.lock import LOCK_FILENAME, ArtifactRootLock  # noqa: E402
+from pegadev_organizer.manifest import (  # noqa: E402
     MANIFEST_FILENAME,
     load_manifest,
     save_manifest_atomic,
 )
-from handyman_organizer.organizer import (  # noqa: E402
+from pegadev_organizer.organizer import (  # noqa: E402
     ArtifactRequest,
     preview_artifact,
     write_artifact,
@@ -51,7 +51,7 @@ _MODULE_TMP_BASE: Path | None = None
 def setUpModule() -> None:
     global _MODULE_TMP_BASE
     _MODULE_TMP_BASE = Path(
-        tempfile.mkdtemp(prefix=f".handyman-test-tmp-{os.getpid()}-", dir=REPO_ROOT)
+        tempfile.mkdtemp(prefix=f".pegadev-test-tmp-{os.getpid()}-", dir=REPO_ROOT)
     )
 
 
@@ -158,7 +158,7 @@ class TestPreviewAndWriteCore(OrganizerTestBase):
 
         after = _snapshot_tree(self.ws)
         self.assertEqual(before, after)
-        self.assertFalse((self.ws / ".handyman-artifacts").exists())
+        self.assertFalse((self.ws / ".pegadev-artifacts").exists())
         self.assertEqual(result["mode"], "preview")
         self.assertFalse(result["wrote_files"])
         self.assertEqual(result["relative_path"], "payloads/Synthetic-Case-Payload_v1.json")
@@ -193,7 +193,7 @@ class TestPreviewAndWriteCore(OrganizerTestBase):
         self.assertEqual(src_file.read_bytes(), raw_bytes)
 
         # Only the used category folder should be created.
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         created_dirs = sorted(p.name for p in art_root.iterdir() if p.is_dir())
         self.assertEqual(created_dirs, ["snapshots"])
 
@@ -349,7 +349,7 @@ class TestCollisionsAndSanitization(OrganizerTestBase):
             )
 
         # Also catch an untracked file on disk whose name differs only by case.
-        untracked = self.ws / ".handyman-artifacts" / "tests" / "UntrackedCase.json"
+        untracked = self.ws / ".pegadev-artifacts" / "tests" / "UntrackedCase.json"
         untracked.write_bytes(b"{}")
         with self.assertRaises(CollisionError):
             write_artifact(
@@ -475,7 +475,7 @@ class TestValidationAndWindowsPathSafety(OrganizerTestBase):
                     )
 
         # Recursive copy from inside artifact root is refused.
-        inside_art = self.ws / ".handyman-artifacts" / "payloads" / "existing.json"
+        inside_art = self.ws / ".pegadev-artifacts" / "payloads" / "existing.json"
         inside_art.parent.mkdir(parents=True)
         inside_art.write_bytes(b"{}")
         with self.assertRaises(PathSafetyError):
@@ -485,7 +485,7 @@ class TestValidationAndWindowsPathSafety(OrganizerTestBase):
                     category="payloads",
                     identity="AnotherName",
                     ext="json",
-                    input_file=".handyman-artifacts/payloads/existing.json",
+                    input_file=".pegadev-artifacts/payloads/existing.json",
                 )
             )
 
@@ -561,7 +561,7 @@ class TestValidationAndWindowsPathSafety(OrganizerTestBase):
             preview_artifact(
                 ArtifactRequest(
                     workspace_root=self.ws,
-                    artifact_root=".handyman-artifacts:hidden",
+                    artifact_root=".pegadev-artifacts:hidden",
                     category="payloads",
                     identity="Safe",
                     ext="txt",
@@ -690,7 +690,7 @@ class TestLinksAndJunctions(OrganizerTestBase):
 
     def test_windows_junction_in_category_and_input_ancestor_rejected(self) -> None:
         # Category folder as junction pointing outside workspace.
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         art_root.mkdir()
         cat_junc = art_root / "payloads"
         self._create_windows_junction(cat_junc, self.outside)
@@ -763,7 +763,7 @@ class TestLinksAndJunctions(OrganizerTestBase):
 
 class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
     def test_corrupted_manifest_causes_safe_refusal_without_regeneration(self) -> None:
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         art_root.mkdir()
         manifest_path = art_root / MANIFEST_FILENAME
         corrupt_bytes = b"{not valid json"
@@ -793,7 +793,7 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
         self.assertFalse((art_root / "payloads").exists())
 
         # Wrong schema version is also safely refused.
-        wrong_schema = b'{"schema_version": "99.0", "artifact_root": ".handyman-artifacts", "entries": []}'
+        wrong_schema = b'{"schema_version": "99.0", "artifact_root": ".pegadev-artifacts", "entries": []}'
         manifest_path.write_bytes(wrong_schema)
         with self.assertRaises(ManifestCorruptError):
             write_artifact(
@@ -808,7 +808,7 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
         self.assertEqual(manifest_path.read_bytes(), wrong_schema)
 
     def test_existing_lock_refuses_write_and_is_never_auto_removed(self) -> None:
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         art_root.mkdir()
         lock_path = art_root / LOCK_FILENAME
         lock_bytes = b'{"pid": 999999, "note": "existing lock"}\n'
@@ -843,7 +843,7 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
         self.assertFalse((art_root / "payloads").exists())
 
     def test_lock_contention_between_active_writer_and_second_writer(self) -> None:
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         art_root.mkdir()
 
         # First writer holds the exclusive lock while a second writer (via CLI subprocess) attempts to write.
@@ -923,20 +923,20 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
         self.assertEqual(first_artifact.read_bytes(), before_first_bytes)
         self.assertEqual(manifest_path.read_bytes(), before_manifest_bytes)
         # No stray temp manifest files or lock left behind.
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         self.assertFalse((art_root / LOCK_FILENAME).exists())
         leftover_tmps = [p.name for p in art_root.iterdir() if ".tmp." in p.name]
         self.assertEqual(leftover_tmps, [])
 
     def test_manifest_repeated_positive_short_writes_succeeds_with_complete_valid_json(self) -> None:
         """Inject repeated positive short writes (e.g. 5 bytes per write) and verify complete valid JSON persisted."""
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         art_root.mkdir()
         manifest_path = art_root / MANIFEST_FILENAME
 
         sample_manifest = {
             "schema_version": "1.0",
-            "artifact_root": ".handyman-artifacts",
+            "artifact_root": ".pegadev-artifacts",
             "entries": [
                 {
                     "relative_path": "payloads/RuleA.json",
@@ -984,12 +984,12 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
 
     def test_manifest_short_write_and_zero_progress_rejected(self) -> None:
         """Verify that zero progress in manifest persistence raises error and leaves existing intact."""
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         art_root.mkdir()
         manifest_path = art_root / MANIFEST_FILENAME
         healthy_manifest = {
             "schema_version": "1.0",
-            "artifact_root": ".handyman-artifacts",
+            "artifact_root": ".pegadev-artifacts",
             "entries": [
                 {
                     "relative_path": "payloads/test.json",
@@ -1024,12 +1024,12 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
 
     def test_manifest_prefix_write_failure_retains_previous_manifest(self) -> None:
         """Verify that writing a partial prefix and then failing retains the previous manifest untouched."""
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         art_root.mkdir()
         manifest_path = art_root / MANIFEST_FILENAME
         original_manifest = {
             "schema_version": "1.0",
-            "artifact_root": ".handyman-artifacts",
+            "artifact_root": ".pegadev-artifacts",
             "entries": [
                 {
                     "relative_path": "payloads/Original.json",
@@ -1057,7 +1057,7 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
         with self.assertRaises(OSError):
             save_manifest_atomic(
                 art_root,
-                {"schema_version": "1.0", "artifact_root": ".handyman-artifacts", "entries": []},
+                {"schema_version": "1.0", "artifact_root": ".pegadev-artifacts", "entries": []},
                 write_fn=prefix_then_fail_writer,
             )
 
@@ -1067,10 +1067,10 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
 
     def test_manifest_failed_write_retains_previous_manifest(self) -> None:
         """Verify that an I/O error during manifest write retains previous manifest byte-for-byte."""
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         art_root.mkdir()
         manifest_path = art_root / MANIFEST_FILENAME
-        healthy_bytes = b'{"schema_version": "1.0", "artifact_root": ".handyman-artifacts", "entries": []}\n'
+        healthy_bytes = b'{"schema_version": "1.0", "artifact_root": ".pegadev-artifacts", "entries": []}\n'
         manifest_path.write_bytes(healthy_bytes)
 
         def disk_full_writer(_fd: int, _data: bytes) -> int:
@@ -1079,7 +1079,7 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
         with self.assertRaises(OSError):
             save_manifest_atomic(
                 art_root,
-                {"schema_version": "1.0", "artifact_root": ".handyman-artifacts", "entries": []},
+                {"schema_version": "1.0", "artifact_root": ".pegadev-artifacts", "entries": []},
                 write_fn=disk_full_writer,
             )
 
@@ -1125,7 +1125,7 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
         self.assertFalse(Path(err.affected_path).exists())
         self.assertEqual(first_art_path.read_bytes(), first_bytes)
         self.assertEqual(manifest_path.read_bytes(), manifest_bytes)
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         self.assertFalse((art_root / LOCK_FILENAME).exists())
 
     def test_artifact_write_failure_keeps_partial_artifact_for_inspection(self) -> None:
@@ -1167,7 +1167,7 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
         self.assertTrue(partial_file.is_file())
         self.assertEqual(first_art_path.read_bytes(), first_bytes)
         self.assertEqual(manifest_path.read_bytes(), manifest_bytes)
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         self.assertFalse((art_root / LOCK_FILENAME).exists())
 
     def test_artifact_flush_failure_keeps_partial_artifact_for_inspection(self) -> None:
@@ -1208,7 +1208,7 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
         self.assertTrue(Path(err.affected_path).is_file())
         self.assertEqual(first_art_path.read_bytes(), first_bytes)
         self.assertEqual(manifest_path.read_bytes(), manifest_bytes)
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         self.assertFalse((art_root / LOCK_FILENAME).exists())
 
     def test_artifact_fsync_failure_keeps_partial_artifact_for_inspection(self) -> None:
@@ -1249,7 +1249,7 @@ class TestLocksManifestCorruptionAndPartialFailures(OrganizerTestBase):
         self.assertTrue(Path(err.affected_path).is_file())
         self.assertEqual(first_art_path.read_bytes(), first_bytes)
         self.assertEqual(manifest_path.read_bytes(), manifest_bytes)
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         self.assertFalse((art_root / LOCK_FILENAME).exists())
 
 
@@ -1273,7 +1273,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
         self.assertEqual(preview_proc.returncode, 0, msg=preview_proc.stderr)
         preview_data = json.loads(preview_proc.stdout)
         self.assertEqual(preview_data["mode"], "preview")
-        self.assertFalse((self.ws / ".handyman-artifacts").exists())
+        self.assertFalse((self.ws / ".pegadev-artifacts").exists())
 
         # 2. Valid write -> exit 0, creates artifact and manifest.
         write_proc = self._run_cli(
@@ -1337,8 +1337,8 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
 
         Guarantees:
         - No __pycache__ or .pyc bytecode caches created.
-        - No .handyman-artifacts or category directories created.
-        - No .handyman.lock or manifest.json created.
+        - No .pegadev-artifacts or category directories created.
+        - No .pegadev.lock or manifest.json created.
         """
         clean_ws = self.case_dir / "clean_workspace"
         clean_ws.mkdir()
@@ -1347,7 +1347,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
 
         snapshot_before = _snapshot_tree(clean_ws)
 
-        # 1. Script entry point (tools/handyman_organizer.py)
+        # 1. Script entry point (tools/pegadev_organizer.py)
         proc_script = subprocess.run(
             [
                 sys.executable,
@@ -1377,7 +1377,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
         clean_ws_cache = list(clean_ws.rglob("__pycache__"))
         self.assertEqual(clean_ws_cache, [])
 
-        # 2. Module entry point with -B (python -B -m handyman_organizer)
+        # 2. Module entry point with -B (python -B -m pegadev_organizer)
         env = os.environ.copy()
         env["PYTHONPATH"] = str(SRC_DIR)
         proc_module = subprocess.run(
@@ -1385,7 +1385,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
                 sys.executable,
                 "-B",
                 "-m",
-                "handyman_organizer",
+                "pegadev_organizer",
                 "preview",
                 "--workspace-root",
                 str(clean_ws),
@@ -1421,7 +1421,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
             check=False,
         )
         self.assertEqual(proc_help_no_pp.returncode, 0)
-        self.assertIn("Pega_Handyman", proc_help_no_pp.stdout)
+        self.assertIn("pegadev-agent-skills", proc_help_no_pp.stdout)
 
         proc_write_no_pp = self._run_cli(
             "write",
@@ -1451,7 +1451,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
             check=False,
         )
         self.assertEqual(proc_help_with_pp.returncode, 0)
-        self.assertIn("Pega_Handyman", proc_help_with_pp.stdout)
+        self.assertIn("pegadev-agent-skills", proc_help_with_pp.stdout)
 
         proc_write_with_pp = self._run_cli(
             "write",
@@ -1471,7 +1471,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
 
         # 3. Documented module invocation with PYTHONPATH=src and -B
         proc_module_help = subprocess.run(
-            [sys.executable, "-B", "-m", "handyman_organizer", "--help"],
+            [sys.executable, "-B", "-m", "pegadev_organizer", "--help"],
             cwd=REPO_ROOT,
             env=pp_env,
             capture_output=True,
@@ -1479,14 +1479,14 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
             check=False,
         )
         self.assertEqual(proc_module_help.returncode, 0)
-        self.assertIn("Pega_Handyman", proc_module_help.stdout)
+        self.assertIn("pegadev-agent-skills", proc_module_help.stdout)
 
         proc_module_write = subprocess.run(
             [
                 sys.executable,
                 "-B",
                 "-m",
-                "handyman_organizer",
+                "pegadev_organizer",
                 "write",
                 "--workspace-root",
                 str(self.ws),
@@ -1570,7 +1570,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
         self.assertEqual(err_inv["error_code"], "VALIDATION_ERROR")
 
         # 3. Corrupt manifest
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         manifest_path = art_root / MANIFEST_FILENAME
         manifest_path.write_bytes(b"{not valid json")
         proc_corrupt = self._run_cli(
@@ -1595,7 +1595,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
 
         # 4. Artifact I/O failure (write failure)
         manifest_path.unlink()  # Remove corrupt manifest so write proceeds to artifact creation
-        env_art_write_fail = {"_HANDYMAN_TEST_INJECT_ERROR": "artifact_write"}
+        env_art_write_fail = {"_PEGADEV_TEST_INJECT_ERROR": "artifact_write"}
         proc_art_fail = self._run_cli(
             "write",
             "--workspace-root",
@@ -1621,7 +1621,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
         self.assertFalse(err_art["details"]["manifest_updated"])
 
         # 5. Partial write failure (manifest update failure)
-        env_partial_fail = {"_HANDYMAN_TEST_INJECT_ERROR": "manifest_replace"}
+        env_partial_fail = {"_PEGADEV_TEST_INJECT_ERROR": "manifest_replace"}
         proc_partial = self._run_cli(
             "write",
             "--workspace-root",
@@ -1719,7 +1719,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
         self.assertEqual(json_res["input_mode"], "file")
 
         # Verify manifest on disk recorded both entries with exact size and SHA-256
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         manifest = load_manifest(art_root)
         self.assertIsNotNone(manifest)
         entries = manifest["entries"]
@@ -1751,8 +1751,8 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
         # Take initial snapshot of the ENTIRE copied tree
         tree_snapshot_before = _snapshot_tree(isolated_copy)
 
-        # 1. Test script route: py -3 isolated/tools/handyman_organizer.py preview ...
-        script_path = isolated_copy / "tools" / "handyman_organizer.py"
+        # 1. Test script route: py -3 isolated/tools/pegadev_organizer.py preview ...
+        script_path = isolated_copy / "tools" / "pegadev_organizer.py"
         proc_script = subprocess.run(
             [
                 sys.executable,
@@ -1779,7 +1779,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
         tree_snapshot_after_script = _snapshot_tree(isolated_copy)
         self.assertEqual(tree_snapshot_before, tree_snapshot_after_script)
 
-        # 2. Test documented module route: py -3 -B -m handyman_organizer preview ...
+        # 2. Test documented module route: py -3 -B -m pegadev_organizer preview ...
         env = os.environ.copy()
         env["PYTHONPATH"] = str(isolated_copy / "src")
         proc_module = subprocess.run(
@@ -1787,7 +1787,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
                 sys.executable,
                 "-B",
                 "-m",
-                "handyman_organizer",
+                "pegadev_organizer",
                 "preview",
                 "--workspace-root",
                 str(isolated_copy),
@@ -1814,7 +1814,7 @@ class TestCliEntryPointWithoutInstallation(OrganizerTestBase):
     def test_cli_json_artifact_failure_output_structure(self) -> None:
         """Verify that CLI --json outputs structured error with non-zero exit code on failure."""
         # 1. Lock contention error in JSON format
-        art_root = self.ws / ".handyman-artifacts"
+        art_root = self.ws / ".pegadev-artifacts"
         art_root.mkdir()
         (art_root / LOCK_FILENAME).write_text("existing lock", encoding="utf-8")
 

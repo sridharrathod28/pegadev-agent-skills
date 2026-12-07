@@ -4,11 +4,11 @@
 
 Agent skills and guardrails for Pega developers, plus a small local workspace organizer. All examples use synthetic data only.
 
-Pega_Handyman is an independent, local-first collection of small helpers for Pega developers and testers. The first tool is a workspace organizer for AI-generated development artifacts, implemented using the Python 3 standard library with zero external dependencies.
+pegadev-agent-skills is an independent, local-first collection of small helpers for Pega developers and testers. The first tool is a workspace organizer for AI-generated development artifacts, implemented using the Python 3 standard library with zero external dependencies.
 
 ## Workspace Layout
-- `tools/handyman_organizer.py`: Zero-install script entry point (preferred; suppresses bytecode-cache generation and prioritizes `src/`).
-- `src/handyman_organizer/`: Core organizer modules (path validation, exclusive locking, atomic manifest, CLI).
+- `tools/pegadev_organizer.py`: Zero-install script entry point (preferred; suppresses bytecode-cache generation and prioritizes `src/`).
+- `src/pegadev_organizer/`: Core organizer modules (path validation, exclusive locking, atomic manifest, CLI).
 - `tests/test_organizer.py`: Synthetic unit test suite verifying acceptance tests, Windows safety guards, and failure handling.
 - `docs/`: Project documentation and guides:
   - `docs/USAGE.md`: CLI usage, commands, agent conventions, and limits.
@@ -18,8 +18,8 @@ Pega_Handyman is an independent, local-first collection of small helpers for Peg
   - `docs/research/35-NEW-IDEAS.md`: Optional catalogue of candidate ideas (reference only).
 - `prompts/`: Reference planning and approval prompts (`01-START-HERE.txt`, `02-AFTER-PLAN-APPROVAL.txt`).
 - `AGENTS.md`: Project boundaries, agent instructions, and organizer direct-placement conventions.
-- `README.md`: Pega_Handyman overview and current status.
-- `HANDYMAN-BOOTSTRAP.txt`: Historical single-file starter bootstrap (preserved untouched; excluded from release).
+- `README.md`: pegadev-agent-skills overview and current status.
+- `PEGADEV-BOOTSTRAP.txt`: Historical single-file starter bootstrap (preserved untouched; excluded from release).
 
 ## Quick Start
 Run directly from this workspace without package installation.
@@ -28,18 +28,18 @@ Run directly from this workspace without package installation.
 The script entry point automatically suppresses bytecode cache creation (`sys.dont_write_bytecode = True`) and ensures `src/` takes precedence over `tools/` and existing `PYTHONPATH` entries:
 ```powershell
 # Preview destination with zero filesystem writes
-py -3 tools/handyman_organizer.py preview --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
+py -3 tools/pegadev_organizer.py preview --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
 
-# Safe exclusive write under .handyman.lock
-py -3 tools/handyman_organizer.py write   --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
+# Safe exclusive write under .pegadev.lock
+py -3 tools/pegadev_organizer.py write   --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
 ```
 
 ### Alternative: Module Route
 When invoking via the module route, `src/` must be explicitly on `PYTHONPATH`, and the `-B` flag must be passed to prevent Python from writing `__pycache__` bytecode caches:
 ```powershell
 $env:PYTHONPATH = "src"
-py -3 -B -m handyman_organizer preview --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
-py -3 -B -m handyman_organizer write   --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
+py -3 -B -m pegadev_organizer preview --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
+py -3 -B -m pegadev_organizer write   --category <category> --identity "<identity>" --ext <ext> [--input-file <path> | --text "<text>"]
 ```
 
 ### Recommendation: Use `--input-file` for JSON and Quoted Payloads
@@ -49,14 +49,14 @@ For structured data (JSON, XML) and quoted content, **always prefer `--input-fil
 The current Antigravity documentation says a root `AGENTS.md` or `GEMINI.md` is loaded as project instructions. This workspace uses `AGENTS.md` to define strict local boundaries and organizer direct-placement conventions.
 
 ## Current state & offline MVP scope
-The Pega_Handyman workspace organizer MVP v1 is an **offline-only developer helper implemented and tested locally**:
+The pegadev-agent-skills workspace organizer MVP v1 is an **offline-only developer helper implemented and tested locally**:
 - **Offline MVP Scope**: Local filesystem utility only. Makes no network calls, requires no Pega credentials or login, performs no Pega API calls, and makes no production environment changes.
 - **Runtime**: Python 3 standard library only (no external packages or dependencies installed; verified on Windows with Python 3.13.1).
-- **CLI Entry Point**: `tools/handyman_organizer.py`, runnable directly without package installation.
+- **CLI Entry Point**: `tools/pegadev_organizer.py`, runnable directly without package installation.
 - **Documentation**: See [docs/USAGE.md](docs/USAGE.md) for full usage, options, and synthetic examples.
 - **Implemented features**:
   - `preview`: Validates workspace, paths, ancestor links, categories, and collisions with zero filesystem writes.
-  - `write`: Revalidates under an exclusive non-stealing lock (`.handyman.lock`), writes files exclusively (`xb`), updates `<artifact-root>/manifest.json` atomically via same-volume replace, and reports partial writes honestly without deleting created artifacts.
+  - `write`: Revalidates under an exclusive non-stealing lock (`.pegadev.lock`), writes files exclusively (`xb`), updates `<artifact-root>/manifest.json` atomically via same-volume replace, and reports partial writes honestly without deleting created artifacts.
   - **Safety**: Rejects Windows reserved device names, Alternate Data Streams (`:`), trailing spaces/dots, path traversal, links/junctions escaping the root, and case-insensitive collisions.
 - **Known limits & boundaries (no production-readiness claims)**:
   - This is an offline MVP helper, not enterprise or production software.

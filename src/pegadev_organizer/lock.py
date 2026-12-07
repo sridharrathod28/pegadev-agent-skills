@@ -16,7 +16,7 @@ from types import TracebackType
 from .errors import LockHeldError, PathSafetyError
 from .paths import is_link_or_reparse_point
 
-LOCK_FILENAME = ".handyman.lock"
+LOCK_FILENAME = ".pegadev.lock"
 
 
 class ArtifactRootLock:

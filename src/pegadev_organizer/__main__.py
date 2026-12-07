@@ -1,4 +1,4 @@
-"""Module entry point for `python -m handyman_organizer` (when src/ is on sys.path)."""
+"""Module entry point for `python -m pegadev_organizer` (when src/ is on sys.path)."""
 
 import sys
 

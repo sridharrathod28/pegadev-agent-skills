@@ -1,7 +1,7 @@
 # Project brief
 
 ## Purpose and audience
-Pega Developer Handyman is a proposed independent toolkit for Pega developers and testers. It should reduce small, repeated development chores through focused local helpers. It is not an official Pega product, a replacement for Dev Studio, a new test engine or a production automation agent.
+pegadev-agent-skills is a proposed independent toolkit for Pega developers and testers. It should reduce small, repeated development chores through focused local helpers. It is not an official Pega product, a replacement for Dev Studio, a new test engine or a production automation agent.
 
 ## Problem we actually have
 AI-assisted development can leave generated rule payloads, scripts, before-change snapshots, diagnostics and tests scattered across a workspace root. That makes review and cleanup harder. This observed clutter is the reason to start with the workspace organizer, rather than build dozens of speculative tools at once.
