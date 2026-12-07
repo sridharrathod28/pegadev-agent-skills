@@ -1,6 +1,8 @@
-# Pega_Handyman: start here
+# pegadev-agent-skills
 
-> **Notice**: Unofficial, independent project. Not affiliated with or endorsed by Pegasystems.
+> **Unofficial community project. Not affiliated with, sponsored by, or endorsed by Pegasystems Inc.** Works with Pega software; it is not a Pega product.
+
+Agent skills and guardrails for Pega developers, plus a small local workspace organizer. All examples use synthetic data only.
 
 Pega_Handyman is an independent, local-first collection of small helpers for Pega developers and testers. The first tool is a workspace organizer for AI-generated development artifacts, implemented using the Python 3 standard library with zero external dependencies.
 
@@ -67,3 +69,11 @@ The Pega_Handyman workspace organizer MVP v1 is an **offline-only developer help
 Documentation checked 19 November 2026:
 - https://antigravity.google/docs/rules/
 - https://antigravity.google/docs/customization-discovery/
+
+## Trademarks
+
+Pegasystems, Pega, and the Pega logo are trademarks or registered trademarks of Pegasystems Inc. and/or its affiliates. All other trademarks are the property of their respective owners. This project does not use Pega logos or branding.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Copyright (c) 2026 Sridhar Khetavath.
